@@ -2,10 +2,10 @@ name: Post Unite Pokemon
 
 on:
   schedule:
-    # 1日2回（日本時間 12:00 と 20:00 に実行）
+    # 1日2回（日本時間 12:00 と 20:00 に実行 ※UTC表記のため-9時間）
     - cron: '0 3 * * *'
     - cron: '0 11 * * *'
-  workflow_dispatch:
+  workflow_dispatch: # 手動テスト実行用ボタン
 
 jobs:
   post:
@@ -22,5 +22,4 @@ jobs:
       - name: Run bot script
         env:
           MISSKEY_TOKEN: ${{ secrets.MISSKEY_TOKEN }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: python bot.py
