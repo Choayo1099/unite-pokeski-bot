@@ -5,6 +5,7 @@ import random
 import urllib.error
 import urllib.request
 
+# 送信先: https://pokeski.fd-sns.com/
 MISSKEY_API_URL = base64.b64decode(
     "aHR0cHM6Ly9wb2tlc2tpLmZkLXNucy5jb20vYXBpL25vdGVzL2NyZWF0ZQ=="
 ).decode("utf-8")
@@ -15,7 +16,7 @@ def post_note(text, reply_id=None):
   payload = {
       "i": MISSKEY_TOKEN,
       "text": text,
-      "visibility": "public",
+      "visibility": "public",  # 必ずパブリックで投稿
   }
   if reply_id:
     payload["replyId"] = reply_id
@@ -25,6 +26,7 @@ def post_note(text, reply_id=None):
       data=json.dumps(payload).encode("utf-8"),
       headers={
           "Content-Type": "application/json",
+          "Accept": "application/json",
           "User-Agent": (
               "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
               " (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
@@ -46,6 +48,7 @@ def main():
 
   target = random.choice(pokemons)
 
+  # 1投目：ポケモン紹介（パブリック）
   main_text = (
       f"【今日のユナイトポケモン紹介】\n\n"
       f"✨ **{target['name']}**（{target['role']}）\n"
@@ -55,6 +58,7 @@ def main():
   res = post_note(main_text)
   created_note_id = res["createdNote"]["id"]
 
+  # 2投目：返信欄におすすめ構成を投稿（パブリック）
   reply_text = (
       f"▼ {target['name']}のおすすめ構成\n\n"
       f"🏅 **サポートメダル**\n{target['emblems']}\n\n"
