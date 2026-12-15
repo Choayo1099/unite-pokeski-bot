@@ -10,7 +10,7 @@ MISSKEY_TOKEN = os.environ["MISSKEY_TOKEN"]
 
 # Hugging Face Inference Providers API設定
 HF_TOKEN = os.environ["HF_TOKEN"]
-HF_API_URL = "https://huggingface.co"
+HF_API_URL = "https://huggingface.co/v1/chat/completions"
 MODEL_ID = "Qwen/Qwen2.5-72B-Instruct"
 
 
@@ -32,7 +32,7 @@ def generate_pokemon_info():
       "model": MODEL_ID,
       "messages": [{"role": "user", "content": prompt}],
       "max_tokens": 500,
-      "temperature": 0.9,  # 毎回違うポケモンが選ばれやすいようランダム性を高めに設定
+      "temperature": 0.9,
   }
 
   req = urllib.request.Request(
@@ -49,7 +49,6 @@ def generate_pokemon_info():
     result = json.loads(res.read().decode("utf-8"))
     content = result["choices"][0]["message"]["content"]
 
-    # AIが ```json ... ``` をつけてしまった場合でも安全にJSON部分だけ抽出
     match = re.search(r"\{.*\}", content, re.DOTALL)
     if match:
       return json.loads(match.group())
