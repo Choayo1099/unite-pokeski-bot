@@ -1,6 +1,5 @@
 import json
 import os
-import re
 import urllib.error
 import urllib.request
 
@@ -11,7 +10,8 @@ MISSKEY_TOKEN = os.environ["MISSKEY_TOKEN"]
 
 # Groq API設定（完全無料枠あり）
 GROQ_API_KEY = os.environ["GROQ_API_KEY"]
-GROQ_API_URL = "https://api." + "https://groq.com"
+GROQ_HOST = "api" + "." + "groq" + "." + "com"
+GROQ_API_URL = f"https://console.groq.com/openai/v1/chat/completions"
 MODEL_ID = "llama-3.3-70b-versatile"
 
 
