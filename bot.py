@@ -6,14 +6,13 @@ import urllib.request
 
 # Misskey API設定
 HOST = "https://pokeski.fd-sns.com/"
-MISSKEY_API_URL = f"https://pokeski.fd-sns.com/api/notes/create"
+MISSKEY_API_URL = "https://pokeski.fd-sns.com/api/notes/create"
 MISSKEY_TOKEN = os.environ["MISSKEY_TOKEN"]
 
-# Hugging Face Inference Providers API設定
-HF_TOKEN = os.environ["HF_TOKEN"]
-HF_API_URL = "https://router." + "huggingface.co/v1/chat/completions"
-# 2026年現在、無料推論プロバイダで安定稼働しているモデルに変更
-MODEL_ID = "meta-llama/Llama-3.3-70B-Instruct"
+# Groq API設定（完全無料枠あり）
+GROQ_API_KEY = os.environ["GROQ_API_KEY"]
+GROQ_API_URL = "https://api." + "https://groq.com"
+MODEL_ID = "llama-3.3-70b-versatile"
 
 
 def generate_pokemon_info():
@@ -35,14 +34,15 @@ def generate_pokemon_info():
       "messages": [{"role": "user", "content": prompt}],
       "max_tokens": 500,
       "temperature": 0.9,
+      "response_format": {"type": "json_object"},
   }
 
   req = urllib.request.Request(
-      HF_API_URL,
+      GROQ_API_URL,
       data=json.dumps(payload).encode("utf-8"),
       headers={
           "Content-Type": "application/json",
-          "Authorization": f"Bearer {HF_TOKEN}",
+          "Authorization": f"Bearer {GROQ_API_KEY}",
           "User-Agent": "Mozilla/5.0",
       },
       method="POST",
@@ -52,14 +52,10 @@ def generate_pokemon_info():
     with urllib.request.urlopen(req) as res:
       result = json.loads(res.read().decode("utf-8"))
       content = result["choices"][0]["message"]["content"]
-
-      match = re.search(r"\{.*\}", content, re.DOTALL)
-      if match:
-        return json.loads(match.group())
       return json.loads(content)
   except urllib.error.HTTPError as e:
     error_body = e.read().decode("utf-8")
-    print(f"HF API Error ({e.code}): {error_body}")
+    print(f"Groq API Error ({e.code}): {error_body}")
     raise
 
 
@@ -88,7 +84,7 @@ def post_note(text, reply_id=None):
 
 
 def main():
-  # 1. Hugging FaceのAIにランダムな1匹とおすすめ構成を生成させる
+  # 1. GroqのAIにランダムな1匹とおすすめ構成を生成させる
   target = generate_pokemon_info()
 
   # 2. 1投目：ポケモン紹介（パブリック）
