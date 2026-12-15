@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import urllib.error
 import urllib.request
 
 # Misskey API設定
@@ -10,8 +11,9 @@ MISSKEY_TOKEN = os.environ["MISSKEY_TOKEN"]
 
 # Hugging Face Inference Providers API設定
 HF_TOKEN = os.environ["HF_TOKEN"]
-HF_API_URL = "https://huggingface.co/v1/chat/completions"
-MODEL_ID = "Qwen/Qwen2.5-72B-Instruct"
+HF_API_URL = "https://router." + "huggingface.co/v1/chat/completions"
+# 2026年現在、無料推論プロバイダで安定稼働しているモデルに変更
+MODEL_ID = "meta-llama/Llama-3.3-70B-Instruct"
 
 
 def generate_pokemon_info():
@@ -41,18 +43,24 @@ def generate_pokemon_info():
       headers={
           "Content-Type": "application/json",
           "Authorization": f"Bearer {HF_TOKEN}",
+          "User-Agent": "Mozilla/5.0",
       },
       method="POST",
   )
 
-  with urllib.request.urlopen(req) as res:
-    result = json.loads(res.read().decode("utf-8"))
-    content = result["choices"][0]["message"]["content"]
+  try:
+    with urllib.request.urlopen(req) as res:
+      result = json.loads(res.read().decode("utf-8"))
+      content = result["choices"][0]["message"]["content"]
 
-    match = re.search(r"\{.*\}", content, re.DOTALL)
-    if match:
-      return json.loads(match.group())
-    return json.loads(content)
+      match = re.search(r"\{.*\}", content, re.DOTALL)
+      if match:
+        return json.loads(match.group())
+      return json.loads(content)
+  except urllib.error.HTTPError as e:
+    error_body = e.read().decode("utf-8")
+    print(f"HF API Error ({e.code}): {error_body}")
+    raise
 
 
 def post_note(text, reply_id=None):
@@ -70,8 +78,13 @@ def post_note(text, reply_id=None):
       headers={"Content-Type": "application/json"},
       method="POST",
   )
-  with urllib.request.urlopen(req) as res:
-    return json.loads(res.read().decode("utf-8"))
+  try:
+    with urllib.request.urlopen(req) as res:
+      return json.loads(res.read().decode("utf-8"))
+  except urllib.error.HTTPError as e:
+    error_body = e.read().decode("utf-8")
+    print(f"Misskey API Error ({e.code}): {error_body}")
+    raise
 
 
 def main():
